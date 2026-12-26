@@ -6,6 +6,31 @@ A Spring Boot backend for restaurant orders, rider dispatch and customer trackin
 
 The free web service can take a minute to start after inactivity. Open `/health` before a timed run. The evaluation environment uses mock payments and disposable actors. Use synthetic data.
 
+## Public load test
+
+The [27 December 2026 IST run](https://github.com/Moheed07/tomato-live/actions/runs/51993290150) exercised the public deployment with 100 riders and 300 orders. All 300 reached DELIVERED in 70.881 seconds. The simulator sent 1,100 location updates and observed zero duplicate assignments. A separate database check found exactly one ASSIGNED event per order.
+
+| Interval | 95th percentile | Measurement |
+| --- | ---: | --- |
+| READY to first offer | 0.903 s | Database timestamps from history and offers |
+| Start of READY request to successful acceptance | 14.188 s | Simulator clock, including polling, request latency and time spent processing other riders |
+
+These measurements cover a single warm run. To inspect a run, substitute its seeded restaurant ID in the following query.
+
+```sql
+with per_order as (
+    select o.id, min(h.recorded_at) filter (where h.event='READY') as ready,
+           count(*) filter (where h.event='ASSIGNED') as assignments,
+           (select min(f.created_at) from offers f where f.order_id=o.id) as first_offer
+    from orders o join history h on h.order_id=o.id
+    where o.restaurant_id = :restaurant_id
+    group by o.id
+)
+select count(*) as orders, count(*) filter (where assignments <> 1) as violations,
+       percentile_cont(0.95) within group (order by first_offer-ready) as p95
+from per_order;
+```
+
 ## Run a complete order against the public deployment
 
 Use Node.js 22 or later. The scripts use built-in modules. From a checkout, run the following in PowerShell with the test signing value specified in the brief.
