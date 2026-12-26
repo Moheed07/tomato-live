@@ -41,7 +41,7 @@ The customer ID comes from a signed JWT. A unique pair of customer ID and idempo
 | Bounded rider capacity | The worker locks the candidate rider and selects a free numbered slot from 1 through capacity. A second partial unique index covers rider ID and slot. Pending offers reserve space. |
 | One acceptance before expiry | A conditional update requires OPEN and a future expiry according to the database clock. The order must still be READY with a null rider. A failed update rolls back the transaction. |
 
-The HTTP request commits READY and a durable job together. The worker polls due rows, locking the corresponding order with `FOR UPDATE SKIP LOCKED`. This lets an independent worker skip contested orders. Each attempt runs in a short transaction. A crash before commit rolls back the attempt. After commit the job contains the next deadline. On startup the worker checks for overdue work.
+The HTTP request commits READY and a durable job together. The worker calls [dispatch_batch](src/main/resources/db/migration/V2__dispatch_batch.sql) to process up to eight due jobs per transaction in one database round trip. It locks the corresponding orders with `FOR UPDATE SKIP LOCKED`. This lets an independent worker skip contested orders. A crash before commit rolls back the batch. After commit each job contains the next deadline. On startup the worker checks for overdue work.
 
 Candidate selection applies a radius, a fresh last-seen timestamp and an available slot. It ranks untried riders by distance and uses rider ID as a stable tie-breaker. After every eligible rider has had a chance, it retries the least recently offered rider. A locked candidate may be skipped under contention. If nobody qualifies the job is due again in two seconds.
 

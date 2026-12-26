@@ -45,76 +45,29 @@ class Dispatch {
     void poll() {
         if (System.currentTimeMillis() < nextPoll.get()) return;
         nextPoll.set(0);
-        for (int i = 0; i < 48; i++) {
-            if (!Boolean.TRUE.equals(tx.execute(status -> dispatchOne()))) {
-                long marker = System.currentTimeMillis();
-                nextPoll.set(marker);
-                Long delay = db.queryForObject("""
-                        select case when min(due_at) is null then 60000
-                            else greatest(0,extract(epoch from (min(due_at)-clock_timestamp()))*1000)::bigint end from dispatch_jobs
-                        """, Long.class);
-                nextPoll.compareAndSet(marker, marker + Math.min(60000, delay));
+        for (int i = 0; i < 6; i++) {
+            Integer processed = tx.execute(status -> {
+                var orders = db.queryForList("select * from dispatch_batch(?)", UUID.class, radius);
+                orders.forEach(events::changed);
+                return orders.size();
+            });
+            if (processed == null || processed < 8) {
+                scheduleNextPoll();
                 break;
             }
         }
     }
 
-    private boolean dispatchOne() {
-        // Every path locks the order before touching its offer, including cancellation and acceptance.
-        var jobs = db.queryForList("""
-                select o.id,r.lat,r.lng from dispatch_jobs j
-                join orders o on o.id=j.order_id join actors r on r.id=o.restaurant_id
-                where j.due_at<=now() order by j.due_at limit 1 for update of o skip locked
-                """);
-        if (jobs.isEmpty()) return false;
-        var job = jobs.getFirst();
-        UUID order = (UUID) job.get("id");
-        var expired = db.queryForList("""
-                update offers set state='EXPIRED' where order_id=? and state='OPEN'
-                and expires_at<=clock_timestamp() returning rider_id
-                """, UUID.class, order);
-        if (!expired.isEmpty()) events.record(order, "OFFER_EXPIRED", expired.getFirst());
-
-        // Reserve a capacity slot even while the rider is deciding. Prefer untried riders first.
-        var candidates = db.queryForList("""
-                with origin as (select ll_to_earth(?,?) as point)
-                select a.id, available.slot, earth_distance(point,ll_to_earth(a.lat,a.lng)) as metres
-                from actors a cross join origin
-                cross join lateral (
-                    select s as slot from generate_series(1,a.capacity) s
-                    where not exists (select 1 from offers f where f.rider_id=a.id and f.slot=s
-                        and f.state in ('OPEN','ACCEPTED')) limit 1
-                ) available
-                where a.role='RIDER' and a.last_seen>now()-interval '60 seconds'
-                    and earth_box(point,?) @> ll_to_earth(a.lat,a.lng)
-                    and earth_distance(point,ll_to_earth(a.lat,a.lng))<=?
-                order by (select max(f.created_at) from offers f where f.order_id=? and f.rider_id=a.id)
-                    asc nulls first, metres,a.id limit 1 for update of a skip locked
-                """, job.get("lat"), job.get("lng"), radius, radius, order);
-        if (candidates.isEmpty()) {
-            retry(order);
-            return true;
-        }
-        var candidate = candidates.getFirst();
-        UUID rider = (UUID) candidate.get("id");
-        int inserted = db.update("""
-                insert into offers(order_id,rider_id,slot,distance_m) values (?,?,?,?)
-                on conflict do nothing
-                """, order, rider, candidate.get("slot"), Math.round((Double) candidate.get("metres")));
-        if (inserted == 0) {
-            retry(order);
-            return true;
-        }
-        db.update("""
-                update dispatch_jobs set due_at=(select expires_at from offers where order_id=? and state='OPEN')
-                where order_id=?
-                """, order, order);
-        events.record(order, "OFFERED", rider);
-        return true;
-    }
-
-    private void retry(UUID order) {
-        db.update("update dispatch_jobs set due_at=clock_timestamp()+interval '2 seconds' where order_id=?", order);
+    private void scheduleNextPoll() {
+        // A concurrent READY commit resets the marker to zero and wins over this sleep.
+        long marker = System.currentTimeMillis();
+        nextPoll.set(marker);
+        Long delay = db.queryForObject("""
+                select case when min(due_at) is null then 60000
+                    else greatest(0,extract(epoch from (min(due_at)-clock_timestamp()))*1000)::bigint end
+                from dispatch_jobs
+                """, Long.class);
+        nextPoll.compareAndSet(marker, marker + Math.min(60000, delay));
     }
 
     @GetMapping

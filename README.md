@@ -106,3 +106,5 @@ node scripts/simulate.mjs 300
 ```
 
 The offline check waits 61 seconds. The simulator creates 100 moving riders and 200 orders by default. The 300-order run has a two-minute deadline. It verifies unique assignments, checks outstanding offers against capacity and drives accepted orders through delivery. Reported ready-to-accept latency includes polling and network time. The load generator sends bursts, so run one simulation at a time.
+
+The [manual GitHub Actions workflow](https://github.com/Moheed07/tomato-live/actions/workflows/live-check.yml) runs the 300-order simulation against the live service from a standard Linux runner. A timed-out offer stays in the simulation until a subsequent offer succeeds.

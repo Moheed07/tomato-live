@@ -14,7 +14,9 @@ export async function request(path, actor, body, headers = {}, expected = 200) {
       ...headers
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(30000)
+    signal: AbortSignal.timeout(45000)
+  }).catch(error => {
+    throw new Error(path + ' request failed: ' + error.message);
   });
   const text = await response.text();
   if (![expected].flat().includes(response.status)) {

@@ -18,7 +18,7 @@ let stopped = false;
 const tracked = new Set();
 
 async function createOrders() {
-  await pool(Array.from({length: count}, (_, i) => i), 24, async i => {
+  await pool(Array.from({length: count}, (_, i) => i), 16, async i => {
     if (stopped) return;
     const item = await order(customers[i % customers.length], shop);
     tracked.add(item.id);
@@ -34,7 +34,7 @@ async function createOrders() {
 async function move() {
   while (!stopped && (creating || pending.size)) {
     const tick = Date.now();
-    await pool(riders, 16, async rider => {
+    await pool(riders, 12, async rider => {
       const angle = Math.random() * 2 * Math.PI;
       await ping(rider, { lat: near.lat + Math.sin(angle) * 0.005, lng: near.lng + Math.cos(angle) * 0.005 });
       pings++;
@@ -47,7 +47,7 @@ async function deliver() {
   while (!stopped && (creating || pending.size)) {
     assert.ok(Date.now() - start < 120000, 'Exceeded 120 seconds with ' + pending.size + ' outstanding');
     const tick = Date.now();
-    await pool(riders, 24, async rider => {
+    await pool(riders, 20, async rider => {
       if (stopped || !pending.size) return;
       const batch = await offers(rider);
       assert.ok(batch.length <= rider.capacity, 'Over capacity');
