@@ -60,7 +60,8 @@ class Security {
         return http.csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/", "/health", "/docs", "/swagger-ui/**", "/v3/api-docs/**",
+                        .requestMatchers("/", "/health", "/docs", "/dashboard", "/dashboard/**",
+                                "/swagger-ui/**", "/v3/api-docs/**",
                                 "/api/eval/actors", "/api/payments/webhook", "/api/admin/token").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint(unauthorized))

@@ -1,0 +1,14 @@
+Hyderabad street data
+© OpenStreetMap contributors. Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+Data via OpenFreeMap (https://openfreemap.org) and OpenMapTiles (https://openmaptiles.org).
+The adapted map data is available as city.json under the same ODbL terms.
+Coordinates are tile units, 4096 units per z13 tile, origin column 5879, row 3692.
+
+Food images from Unsplash under https://unsplash.com/license
+pizza — https://unsplash.com/photos/round-cooked-pizza-x00CzBt4Dfk
+burger — https://unsplash.com/photos/burger-with-lettuce-and-tomato-xBzProAYlBM
+sushi — https://unsplash.com/photos/a-black-plate-topped-with-sushi-covered-in-sauce-t5Ud2_yseP8
+coffee — https://unsplash.com/photos/a-cappuccino-on-a-saucer-on-a-wooden-table-ZipA5UCv9as
+noodles — https://unsplash.com/photos/a-bowl-of-noodles-with-chopsticks-in-it-HYadgWdxPew
+cake — https://unsplash.com/photos/chocolate-cake-on-white-table-cloth-gZS7mJOTNCo

@@ -4,6 +4,15 @@ A Spring Boot backend for restaurant orders, rider dispatch and customer trackin
 
 [Live API](https://tomato-live-moheed07.onrender.com) · [Swagger UI](https://tomato-live-moheed07.onrender.com/docs) · [OpenAPI JSON](https://tomato-live-moheed07.onrender.com/v3/api-docs) · [Architecture](ARCHITECTURE.md)
 
+## [Open the dispatch dashboard](https://tomato-live-moheed07.onrender.com/dashboard)
+
+Select an order to follow its rider on the Hyderabad map. Open **View details** for pickup, drop-off, payment and event history. The Orders tab includes completed deliveries. Riders lists assigned riders. Map layers, search and status filters narrow the view.
+
+- **Simulation** starts immediately with synthetic trips in the browser. Use pause or 1×, 5× and 15× playback to inspect a delivery. This mode makes no dispatch or payment requests.
+- **Live feed** is available from the Simulation menu. Paste a customer JWT returned by the evaluation hook to see that customer's orders, or use an admin JWT to view the fleet. The dashboard keeps the token in memory. Select **Use simulation** or reload to disconnect.
+
+The live dashboard reads `GET /api/dashboard` every five seconds while the tab is visible. Its counts reflect up to 100 orders with active orders first, then the most recent closed orders. Riders on duty counts distinct online riders on those orders. The mapped area covers central Hyderabad. Beyond it, the dashboard shows positions on a coordinate grid. Solid simulation paths follow the bundled street network. Dashed live lines connect the known points and indicate direction only. The customer SSE tracking endpoint remains available for continuous updates.
+
 The free web service can take a minute to start after inactivity. Open `/health` before a timed run. The evaluation environment uses mock payments and disposable actors. Use synthetic data.
 
 ## Public load test

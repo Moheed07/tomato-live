@@ -63,6 +63,8 @@ The API applies a per-minute fixed-window rate limit per authenticated actor, or
 
 ## Scaling boundaries and verification
 
+The same Spring Boot service serves a static [dispatch dashboard](src/main/resources/static/dashboard). Its public simulation advances in browser memory. Live mode uses [Dashboard.snapshot](src/main/java/com/moheed/tomatolive/Dashboard.java), a read-only projection that applies JWT ownership before limiting the result to 100 orders. Only admins can view multiple customers. The projection omits rider coordinates on closed orders and uses the same ETA calculation as customer tracking. History comes from the existing authorized order endpoint. The UI suspends polling in background tabs.
+
 A single instance owns the active SSE connections and rate counters. Additional API replicas would need shared event delivery and coordinated rate counters. A dedicated presence table would separate frequent location writes from rider reservation locks. The SQL queue survives a restart. Local wakeups shorten polling delays and an idle worker rechecks the queue within a minute.
 
 Use [the HTTP race check](scripts/check.mjs) to reproduce duplicate creation and acceptance, capacity contention and stale offers. [The offline check](scripts/offline.mjs) waits beyond the freshness window. [The simulator](scripts/simulate.mjs) exercises concurrent dispatch, pings, pickup and delivery. The operational limit depends on database latency, available CPU and network round trips. The free web instance can sleep when idle.

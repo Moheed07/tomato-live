@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live dispatch · Tomato Live</title>
+    <base href="/dashboard/" />
+    <link rel="icon" href="tomato.svg" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <script type="module" src="dashboard.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="/dashboard" class="brand"
+          ><img src="tomato.svg" width="38" height="38" alt="" />Tomato<span>Live</span></a
+        >
+        <nav aria-label="Workspace">
+          <button data-view="dispatch" aria-current="page">
+            <i data-icon="layout-dashboard"></i>Dispatch
+          </button>
+          <button data-view="orders"><i data-icon="package"></i>Orders</button>
+          <button data-view="riders"><i data-icon="moped"></i>Riders</button>
+        </nav>
+        <div class="links">
+          <a href="/docs" target="_blank" rel="noopener">API docs <i data-icon="external-link"></i></a>
+          <span class="divider"></span>
+          <button id="mode" aria-haspopup="dialog">
+            <span class="dot"></span><span id="modeText">Simulation</span
+            ><i data-icon="chevron-down"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="toolbar">
+        <div class="title">
+          <h1>Live dispatch</h1>
+          <span id="city"><i data-icon="map-pin"></i>Hyderabad, IN</span>
+        </div>
+        <div class="controls">
+          <time id="clock"></time>
+          <div id="playback">
+            <button id="play" aria-label="Pause simulation"></button>
+            <button id="speed" title="Change simulation speed" popovertarget="speeds">
+              1× <i data-icon="chevron-down"></i>
+            </button>
+          </div>
+          <button id="refresh" class="square" hidden aria-label="Refresh live orders">
+            <i data-icon="refresh-cw"></i>
+          </button>
+        </div>
+      </section>
+      <div class="notice" role="status" hidden></div>
+      <section id="metrics" aria-label="Dispatch metrics"></section>
+      <div class="workspace">
+        <section id="map" class="surface" aria-label="Dispatch map">
+          <div
+            id="plane"
+            tabindex="0"
+            aria-label="Map. Drag to pan or use arrow keys. Use plus and minus to zoom."
+          >
+            <canvas id="streets"></canvas>
+            <canvas id="route"></canvas>
+            <div id="pins"></div>
+          </div>
+          <div class="map-tools">
+            <button id="layers" popovertarget="layersMenu">
+              <i data-icon="layers"></i>Map layers<i data-icon="chevron-down"></i>
+            </button>
+            <button id="expand" class="square" aria-label="Expand map">
+              <i data-icon="maximize-2"></i>
+            </button>
+          </div>
+          <div class="zoom">
+            <button id="fit" class="square" aria-label="Recenter map">
+              <i data-icon="locate-fixed"></i>
+            </button>
+            <div>
+              <button id="plus" aria-label="Zoom in"><i data-icon="plus"></i></button>
+              <button id="minus" aria-label="Zoom out"><i data-icon="minus"></i></button>
+            </div>
+          </div>
+          <div id="focus"></div>
+          <span class="attribution"
+            ><a href="credits.txt" target="_blank" rel="noopener">OpenFreeMap · OpenMapTiles</a> ·
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+              >© OpenStreetMap</a
+            ></span
+          >
+        </section>
+        <section class="surface queue">
+          <div class="queue-head">
+            <h2 id="queueTitle">Order queue</h2>
+            <span id="count"></span>
+            <button id="filters" class="square" popovertarget="filterMenu" aria-label="Filter orders">
+              <i data-icon="sliders-horizontal"></i>
+            </button>
+          </div>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              type="search"
+              id="search"
+              autocomplete="off"
+              aria-label="Search orders or riders"
+              placeholder="Search orders or riders"
+          /></label>
+          <div id="list"></div>
+        </section>
+      </div>
+    </main>
+    <div popover id="speeds" class="menu">
+      <button data-speed="1">1× speed</button><button data-speed="5">5× speed</button
+      ><button data-speed="15">15× speed</button>
+    </div>
+    <div popover id="layersMenu" class="menu">
+      <label><input type="checkbox" checked data-layer="fleet" /> Other riders</label>
+      <label><input type="checkbox" checked data-layer="stops" /> Pickup &amp; drop-off</label>
+      <label><input type="checkbox" checked data-layer="labels" /> Area names</label>
+      <div class="legend">
+        <span class="red">Selected</span><span class="green">In transit</span
+        ><span class="blue">To pickup</span>
+      </div>
+    </div>
+    <div popover id="filterMenu" class="menu"></div>
+    <dialog id="connection" aria-labelledby="connectTitle">
+      <form id="credentials">
+        <button type="button" class="close" aria-label="Close" data-close><i data-icon="x"></i></button>
+        <h2 id="connectTitle">Dispatch data</h2>
+        <p>
+          Simulation runs locally. Connect to follow up to 100 orders visible to your customer or admin
+          account, refreshed every five seconds.
+        </p>
+        <label for="token">Bearer token</label>
+        <input type="password" autocomplete="off" id="token" required placeholder="Paste your JWT" />
+        <p class="small">Your token stays in this tab and is sent only to Tomato Live.</p>
+        <div id="authError" role="alert"></div>
+        <div class="actions">
+          <button id="useDemo" type="button">Use simulation</button
+          ><button type="submit" class="primary">Connect live</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="details" aria-label="Order details">
+      <button class="close" data-close aria-label="Close"><i data-icon="x"></i></button>
+      <div id="detailBody"></div>
+    </dialog>
+  </body>
+</html>
