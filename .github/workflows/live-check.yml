@@ -1,0 +1,27 @@
+name: Verify public dispatch
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-dispatch
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      BASE_URL: https://tomato-live-moheed07.onrender.com
+      WEBHOOK_SECRET: whsec_aiopen_r2_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for free service startup
+        run: curl --fail --retry 5 --retry-all-errors --max-time 100 "$BASE_URL/health"
+      - name: Run 100 riders and 300 orders
+        run: node scripts/simulate.mjs 300
