@@ -3,6 +3,19 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { base, request, seed, order, payment, status, ping, offers, accept, eventually } from './client.mjs';
 
+const home = await fetch(base + '/', { redirect: 'error' });
+assert.equal(home.status, 200);
+const html = await home.text();
+assert.match(html, /src="dashboard\.js"/);
+assert.match(html, /href="\/docs"/);
+for (const alias of ['/dashboard', '/dashboard/']) {
+  assert.equal(await (await fetch(base + alias)).text(), html);
+}
+const docs = await fetch(base + '/docs');
+assert.equal(docs.status, 200);
+assert.match(await docs.text(), /Swagger UI/);
+console.log('PASS dashboard homepage, aliases and Swagger UI');
+
 const near = { lat: 10 + Math.random() * 15, lng: 76 + Math.random() * 7 };
 const { riders: [first, second], restaurants: [shop], customers: [buyer, stranger] } = await seed(2, near, 1);
 await ping(first, near);

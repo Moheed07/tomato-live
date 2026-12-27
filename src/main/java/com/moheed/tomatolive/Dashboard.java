@@ -20,7 +20,7 @@ class Dashboard {
     }
 
     @Hidden
-    @GetMapping({"/dashboard", "/dashboard/"})
+    @GetMapping({"/", "/dashboard", "/dashboard/"})
     String dashboard() {
         return "forward:/dashboard/index.html";
     }

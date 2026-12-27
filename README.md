@@ -2,9 +2,11 @@
 
 A Spring Boot backend for restaurant orders, rider dispatch and customer tracking. PostgreSQL stores the queue, the current rider locations and the reservations that enforce capacity.
 
-[Live API](https://tomato-live-moheed07.onrender.com) · [Swagger UI](https://tomato-live-moheed07.onrender.com/docs) · [OpenAPI JSON](https://tomato-live-moheed07.onrender.com/v3/api-docs) · [Architecture](ARCHITECTURE.md)
+[Live dashboard](https://tomato-live-moheed07.onrender.com/) · [Swagger UI](https://tomato-live-moheed07.onrender.com/docs) · [OpenAPI JSON](https://tomato-live-moheed07.onrender.com/v3/api-docs) · [Architecture](ARCHITECTURE.md)
 
-## [Open the dispatch dashboard](https://tomato-live-moheed07.onrender.com/dashboard)
+## Dispatch dashboard
+
+Open `/` or `/dashboard` and select **Swagger** in the header to open the API documentation at `/docs` in a new tab.
 
 Select an order to follow its rider on the Hyderabad map. Open **View details** for pickup, drop-off, payment and event history. The Orders tab includes completed deliveries. Riders lists assigned riders. Map layers, search and status filters narrow the view.
 

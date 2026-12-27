@@ -1220,8 +1220,18 @@ dialog label {
   }
 }
 @media (max-width: 400px) {
+  .links {
+    gap: 8px;
+  }
   .links a {
+    min-height: 32px;
+  }
+  .links a svg {
     display: none;
+  }
+  #mode {
+    gap: 5px;
+    padding: 0 8px;
   }
   .metric {
     padding: 10px 8px;
@@ -1239,5 +1249,10 @@ dialog label {
   .avatar {
     width: 33px;
     height: 33px;
+  }
+}
+@media (max-width: 355px) {
+  .brand img {
+    display: none;
   }
 }

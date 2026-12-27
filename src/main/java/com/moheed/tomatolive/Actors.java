@@ -13,7 +13,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.view.RedirectView;
 
 @RestController
 class Actors {
@@ -34,12 +33,6 @@ class Actors {
     record Seed(@Min(0) @Max(500) int riders, @Min(0) @Max(500) int restaurants,
                 @Min(0) @Max(500) int customers, @NotNull @Valid Point near,
                 @Min(1) @Max(20) @JsonProperty("rider_capacity") Integer riderCapacity) {}
-
-    @SecurityRequirements
-    @GetMapping("/")
-    RedirectView index() {
-        return new RedirectView("/docs");
-    }
 
     @SecurityRequirements
     @GetMapping("/health")
